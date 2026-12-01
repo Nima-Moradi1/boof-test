@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>سفارش کافه</title>
+  <style>
+    body {
+      font-family: Tahoma, sans-serif;
+      max-width: 700px;
+      margin: 30px auto;
+      padding: 16px;
+    }
+
+    .product {
+      padding: 12px 0;
+      border-bottom: 1px solid #ddd;
+    }
+
+    button, input, select {
+      font: inherit;
+      margin: 5px;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>سفارش کافه</h1>
+
+  <h2>منو</h2>
+  <div id="menu"></div>
+
+  <h2>سبد سفارش</h2>
+  <div id="cart"></div>
+
+  <h2>نوع تحویل</h2>
+
+  <select id="delivery">
+    <option value="">انتخاب کنید</option>
+    <option value="dineIn">سالن</option>
+    <option value="takeaway">بیرون‌بر</option>
+    <option value="courier">پیک</option>
+  </select>
+
+  <p id="table-field" hidden>
+    شماره میز:
+    <input id="table" type="number">
+  </p>
+
+  <p id="address-field" hidden>
+    نشانی:
+    <input id="address" type="text">
+  </p>
+
+  <p>تعداد کل: <span id="count">0</span></p>
+  <p>جمع کالاها: <span id="subtotal">0</span> تومان</p>
+  <p>هزینه ارسال: <span id="fee">0</span> تومان</p>
+  <p>مبلغ نهایی: <span id="total">0</span> تومان</p>
+
+  <button id="continue" disabled>ادامه</button>
+  <button id="clear">پاک کردن سبد</button>
+
+  <pre id="summary"></pre>
+
+  <template id="product-template">
+    <div class="product">
+      <span class="name"></span>
+      <button class="minus">-</button>
+      <span class="quantity">0</span>
+      <button class="plus">+</button>
+    </div>
+  </template>
+
+</body>
+</html>

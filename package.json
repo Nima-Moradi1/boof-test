@@ -1,0 +1,5 @@
+{
+    "name" : "boof-cafe", 
+    "type" : "module",
+    "private": true
+}
