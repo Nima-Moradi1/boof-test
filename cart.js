@@ -230,5 +230,5 @@ function clearCart() {
   products.save();
 }
 
-  return { products, totals, changeCount, getItems, setDeliveryType, setTableNumber, setAddress, submit, clearCart };
+  return { products, delivery, totals, changeCount, getItems, setDeliveryType, setTableNumber, setAddress, submit, clearCart };
 }
