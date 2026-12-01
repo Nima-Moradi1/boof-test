@@ -9,13 +9,32 @@
 // 5. در نهایت توی totals همه چیز آپدیت میشه و میتونیم ازش استفاده کنیم
 // نکته مهم : وقتی نوع سفارش تغییر میکنه، باید فیلد های مربوط به اون نوع سفارش رو هم ریست کنیم و دوباره بررسی کنیم که آیا کاربر میتونه ادامه بده یا نه
 
+// ----- اپدیت کامیت جدید ------
+// واسه بخش ذخیره کردن سفارش این اپدیتو دادم که اگه صفحه رو رفرش کردیم تعداد محصول و سبد باقی بمونه
+// واسه همین توی ساخت انبار دیگه میایم استوریج رو در نظر میگیریم که بگیم کجا ذخیره بشه 
+// 2. میایم سریالایز میکنیم که با فرمت جیسون دیتای محصول رو ذخیره کنیم
+// 3. اگه کاربر صفحه رو رفرش کرد و ما اومدیم یه اطلاعاتی رو از مرورگر خوندیم باید پروداکت مربوط به اون ایدی رو پیدا کنیم و تعدادش رو به مقدار قبلیه برگردونیم
+/// 4. در نهایت توی حلقه ای که روی منو زدیم هم اومدیم قبل اینکه بذاریم یوزر چیزی کم و زیاد کنه اول پروداکت هارو لود کردیم که درست بازیابی بشه و محاسبه بشه 
+// 5. الان دیگه هروقت یوزر تعداد یه محصولو تغییر بده هم جمع سفارش محاسبه میشه هم اطلاعات ذخیره میشه.
 
 import { createWatcher } from "./watcher.js";
 import { createStore } from "./store.js";
 import { products as menu } from "./products.js";
 
-export function createCart() {
-  const products = createStore("cart");
+export function createCart(storage) {
+  const products = createStore("cart", {
+   storage,
+   serialize: (product, id) => {
+    const count = product.get("count");
+     if (count === 0) return null;
+      return { id, count };
+    },
+  deserialize: (record, store) => {
+    if (!record || !store.has(record.id)) return;
+     if (!Number.isInteger(record.count) || record.count < 0) return;
+    store.get(record.id).set("count", record.count);
+  },
+});
 
    const delivery = createWatcher({
     type: "",
@@ -113,16 +132,23 @@ function updateDelivery() {
     }
   });
 
-  menu.forEach(item => {
-    const product = createWatcher({
-      ...item,
-      count: 0,
-    });
-
-    products.add(item.id, product);
-
-    product.watch("count", updateOrder);
+menu.forEach(item => {
+  const product = createWatcher({
+    ...item,
+    count: 0,
   });
+  products.add(item.id, product);
+});
+products.load();
+updateOrder();
+products.forEach(product => {
+  product.watch("count", () => {
+    if (isClearing) return;
+
+    updateOrder();
+    products.save();
+  });
+});
 
   function changeCount(id, amount) {
     const product = products.get(id);
@@ -189,20 +215,20 @@ function submit() {
   }
 
 function clearCart() {
-    isClearing = true;
+  isClearing = true;
+  try {
+    products.forEach(product => {
+      product.set("count", 0);
+    });
 
-    try {
-      products.forEach(product => {
-        product.set("count", 0);
-      });
-
-      delivery.set("type", "");
-    } finally {
-      isClearing = false;
-    }
-
-    updateOrder();
+    delivery.set("type", "");
+  } finally {
+    isClearing = false;
   }
+
+  updateOrder();
+  products.save();
+}
 
   return { products, totals, changeCount, getItems, setDeliveryType, setTableNumber, setAddress, submit, clearCart };
 }
