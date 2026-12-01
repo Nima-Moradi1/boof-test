@@ -31,7 +31,7 @@ export function createWatcher(target, initialListeners = {}) {
     };
   }
 
-  function listenerExecuter(name, data) {
+  function raise(name, data) {
     const list = listeners.get(name);
 
     if (!list) return;
@@ -53,7 +53,7 @@ export function createWatcher(target, initialListeners = {}) {
     try {
       target[prop] = value;
 
-      listenerExecuter(prop, {
+      raise(prop, {
         name: prop,
         watcher,
         target,
@@ -67,7 +67,7 @@ export function createWatcher(target, initialListeners = {}) {
     return true;
   }
 
-  const watcher = { target, get, set, watch, listenerExecuter };
+  const watcher = { target, get, set, watch, raise };
 
   Object.keys(initialListeners).forEach(name => {
     watch(name, initialListeners[name]);
