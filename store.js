@@ -2,7 +2,7 @@
 // توی مرحله قبل هم که یه واچر نوشتیم که ایونت ها رو مدیریت کنیم
 // از همون واچر میایم استفاده میکنیم اینجا
 
-import { createWatcher } from "./watcher";
+import { createWatcher } from "./watcher.js";
 
 export function createStore(name, options = {}) {
   const items = new Map();
